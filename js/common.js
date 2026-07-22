@@ -31,13 +31,14 @@ function enforceAuthGuard() {
   }
 
   if (currentUser) {
-    // Role permissions check
+    // Strict Role route protection
     if (currentPage === "admin.html" && currentUser.role !== "admin") {
-      alert("Acceso denegado: Se requiere perfil de Administrador.");
       window.location.href = currentUser.role === "barber" ? "barber.html" : "client.html";
     } else if (currentPage === "barber.html" && currentUser.role === "client") {
-      alert("Acceso denegado: Esta vista es exclusiva para el personal barbero.");
       window.location.href = "client.html";
+    } else if (currentPage === "client.html" && currentUser.role !== "client") {
+      // Admin and Barber Staff cannot access Client Portal directly to avoid loops
+      window.location.href = currentUser.role === "admin" ? "admin.html" : "barber.html";
     }
   }
 }
@@ -56,24 +57,22 @@ function renderLayoutNavigation() {
     return;
   }
 
-  // Define nav links based on role
+  // Define nav links strictly based on role (no cross-role menu leakage)
   let navItems = [];
 
   if (currentUser.role === "admin") {
     navItems = [
       { page: "admin.html", label: "Panel Admin", icon: "layout-dashboard" },
       { page: "barber.html", label: "Agenda Barberos", icon: "calendar-range" },
-      { page: "client.html", label: "Portal Cliente", icon: "smartphone" },
       { page: "visagismo.html", label: "Visagismo Capilar", icon: "sparkles" }
     ];
   } else if (currentUser.role === "barber") {
     navItems = [
       { page: "barber.html", label: "Mi Agenda", icon: "calendar" },
-      { page: "client.html", label: "Portal Cliente", icon: "smartphone" },
       { page: "visagismo.html", label: "Visagismo Studio", icon: "sparkles" }
     ];
   } else {
-    // Client
+    // Client only
     navItems = [
       { page: "client.html", label: "Agendar Cita", icon: "scissors" },
       { page: "visagismo.html", label: "Visagismo Studio", icon: "sparkles" }

@@ -23,28 +23,30 @@
 
 ---
 
-## 👑 Arquitectura de Roles & Permisos
+## 👑 Arquitectura de Roles & Permisos (Aislamiento Estricto)
 
 ### 1. Panel de Administración (`admin.html`)
 - **Dueño de la Barbería (Brayan)**:
   - Resumen ejecutivo de métricas clave (Citas de hoy, ingresos estimados, barberos activos, clientes totales).
-  - **Gestión de Personal**: Creación de nuevas cuentas para los barberos de su equipo (los barberos creados no pueden crear otros usuarios ni modificar configuraciones globales).
+  - **Gestión de Personal**: Creación de nuevas cuentas para los barberos de su equipo.
   - **Configuración de Fidelización**: Ajuste dinámico de la meta de cortes ($N$) para regalar 1 corte gratis.
   - **Agenda Global con Filtros Multidimensionales**: Clasificación por barbero específico y por estado de cita (*Confirmadas, Pendientes, Canceladas, Completadas*).
+  - *Menú Nav*: `[ Panel Admin ]`, `[ Agenda Barberos ]`, `[ Visagismo Capilar ]`.
 
 ### 2. Agenda del Barbero Staff (`barber.html`)
 - **Barberos Colaboradores (Mateo, Carlos, etc.)**:
   - Vista restringida a su agenda personal del día.
-  - Píldoras de filtro por estado con contadores en tiempo real: `Confirmadas / Vienen`, `Pendientes (15m)`, `Canceladas (Cupo Liberado)` y `Completadas`.
+  - Píldoras de filtro por estado con contadores en tiempo real.
   - Botón directo de **WhatsApp Confirmar** en 1 clic.
-  - Marcar citas como completadas (acreditando puntos al cliente automáticamente).
+  - Marcar citas como completadas.
+  - *Menú Nav*: `[ Mi Agenda ]`, `[ Visagismo Studio ]`.
 
 ### 3. Portal del Cliente (`client.html`)
 - **Clientes de la Barbería**:
   - Registro fácil con nombre, apellido, celular/correo y contraseña.
   - Tarjeta de fidelidad digital con sellos dorados y barra de progreso.
-  - Agendamiento en 3 clics (Selección de barbero, servicio, fecha y franja de hora disponible).
-  - Historial y estado de reservas activas.
+  - Agendamiento en 3 clics y seguimiento de reservas.
+  - *Menú Nav*: `[ Agendar Cita ]`, `[ Visagismo Studio ]`.
 
 ### 4. Asistente de Visagismo (`visagismo.html`)
 - Módulo morfológico interactivo con guías estéticas de cortes recomendados y estilos a evitar.

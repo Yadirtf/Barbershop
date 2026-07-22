@@ -175,7 +175,7 @@ const INITIAL_APPOINTMENTS = [
 
 const INITIAL_SETTINGS = {
   freeCutThreshold: 5, // Cada 5 cortes 1 gratis
-  businessName: "Imperium Master Barbershop",
+  businessName: "Barbería Samy",
   whatsappNumber: "+573001234567",
   autoReminderMinutes: 15,
   openTime: "08:00",

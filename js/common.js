@@ -83,12 +83,10 @@ function renderLayoutNavigation() {
   sidebarContainer.innerHTML = `
     <aside class="app-sidebar">
       <div class="sidebar-brand">
-        <div class="logo-box">
-          <i data-lucide="scissors" style="width: 22px; height: 22px; color: #000;"></i>
-        </div>
+        <div class="brand-logo"><i data-lucide="scissors" style="width: 24px; height: 24px; color: #000;"></i></div>
         <div>
-          <div class="brand-name">IMPERIUM BARBER</div>
-          <span style="font-size: 10px; color: var(--accent-gold); font-weight: 700;">MAQUETA OFICIAL</span>
+          <div class="brand-title">BARBERÍA SAMY</div>
+          <div class="brand-subtitle">Manager & Visagismo</div>
         </div>
       </div>
 

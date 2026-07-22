@@ -1,9 +1,9 @@
-# 💈 IMPERIUM BARBER | Sistema de Gestión Integral de Barbería & Visagismo
+# 💈 BARBERÍA SAMY | Sistema de Gestión Integral de Barbería & Visagismo
 
 ![Licencia](https://img.shields.io/badge/Estado-Maqueta_Interactiva_V2.0-F59E0B?style=for-the-badge)
 ![Tecnologías](https://img.shields.io/badge/Tecnologías-HTML5_--_CSS3_--_JS_Vanilla_--_LocalStorage-6366F1?style=for-the-badge)
 
-**Imperium Barber** es un sistema web integral diseñado a la medida de la barbería profesional de **Brayan (Fundador)**, orientado a automatizar el agendamiento de citas, erradicar las ausencias de clientes (*No-Shows*), aumentar la fidelización y destacar el servicio de autor mediante asesoría estética de **Visagismo Capilar**.
+**Barbería Samy** es un sistema web integral diseñado a la medida de la barbería profesional de **Brayan (Fundador)**, orientado a automatizar el agendamiento de citas, erradicar las ausencias de clientes (*No-Shows*), aumentar la fidelización y destacar el servicio de autor mediante asesoría estética de **Visagismo Capilar**.
 
 ---
 

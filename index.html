@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Imperium BarberFlow | Redireccionando...</title>
+  <script src="js/mock-data.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const user = window.store.getCurrentUser();
+      if (!user) {
+        window.location.href = "login.html";
+      } else if (user.role === "admin") {
+        window.location.href = "admin.html";
+      } else if (user.role === "barber") {
+        window.location.href = "barber.html";
+      } else {
+        window.location.href = "client.html";
+      }
+    });
+  </script>
+</head>
+<body style="background-color: #0A0B0E; color: white; display: flex; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif;">
+  <p>Cargando Imperium BarberFlow...</p>
+</body>
+</html>

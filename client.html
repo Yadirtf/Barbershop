@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Cliente | Imperium BarberFlow</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Sidebar navigation placeholder -->
+    <div id="appSidebarContainer"></div>
+
+    <!-- Main Content Area -->
+    <main class="app-main-content">
+      
+      <!-- Loyalty Banner Card -->
+      <div class="loyalty-banner" id="clientLoyaltyCard">
+        <!-- Rendered dynamically by loyalty.js -->
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;">
+        
+        <!-- Agendamiento Form Panel -->
+        <div class="card-panel">
+          <div class="card-panel-header">
+            <h2 class="section-title"><i data-lucide="scissors" class="icon-inline"></i> Agendar Tu Próximo Corte</h2>
+            <span class="section-subtitle">Reservas en 3 clics</span>
+          </div>
+
+          <form id="formBooking">
+            <div class="form-group">
+              <label class="form-label">1. Selecciona tu Barbero Preferido</label>
+              <select class="form-select" id="selectBarber" required>
+                <!-- Barber options -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">2. Servicio Deseado</label>
+              <select class="form-select" id="selectService" required>
+                <!-- Service options -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">3. Fecha de la Cita</label>
+              <input type="date" class="form-input" id="inputBookingDate" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">4. Horarios Disponibles del Barbero</label>
+              <div class="slots-grid" id="containerTimeSlots">
+                <span class="text-muted" style="font-size: 13px;">Selecciona un barbero y fecha para ver cupos...</span>
+              </div>
+            </div>
+
+            <div class="form-group" id="groupRedeemFreeCut" style="display: none; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); padding: 14px; border-radius: var(--radius-md);">
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; color: var(--status-success);">
+                <input type="checkbox" id="checkRedeemFreeCut" style="width: 18px; height: 18px;">
+                <i data-lucide="gift" style="width: 20px; height: 20px;"></i> ¡Canjear mi Cupón de Corte GRATIS!
+              </label>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 16px; padding: 12px;">
+              <i data-lucide="calendar-plus" style="width: 18px; height: 18px;"></i> Confirmar & Reservar Cita
+            </button>
+          </form>
+        </div>
+
+        <!-- Mis Citas Programadas Panel -->
+        <div class="card-panel">
+          <div class="card-panel-header">
+            <h2 class="section-title"><i data-lucide="calendar-days" class="icon-inline"></i> Mis Citas Agendadas</h2>
+          </div>
+
+          <!-- Dynamic Client Status Filter Pills -->
+          <div class="filter-pills-bar" id="clientStatusFilters">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="containerClientAppointments">
+            <!-- Dynamic appointment list -->
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile bottom navigation container -->
+  <div id="appMobileNavContainer"></div>
+
+  <!-- ==================== MODAL: SIMULADOR ALERTA CONFIRMACIÓN 15M ==================== -->
+  <div class="modal-overlay" id="modalReminderSim">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-icon"><i data-lucide="bell-ring" style="width: 24px; height: 24px;"></i></div>
+        <div style="margin-left: 14px; flex: 1;">
+          <h2 class="section-title" style="color: var(--accent-gold-light); font-size: 18px;">Confirmación de Cita (15 min antes)</h2>
+          <span class="status-badge status-pending_confirmation" style="margin-top: 4px;">Alerta Automática Activada</span>
+        </div>
+        <button class="btn-secondary btn-sm" id="btnCloseReminderSim">✕</button>
+      </div>
+
+      <div style="margin: 16px 0; background: var(--bg-surface-elevated); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+        <p style="font-size: 15px; margin-bottom: 8px;">
+          Hola <strong id="simClientName">David Restrepo</strong>, tu cita para <strong id="simServiceName">Combo VIP</strong> con el barbero <strong id="simBarberName">Mateo Silva</strong> está programada para dentro de <strong>15 minutos</strong> (<span id="simTime">14:00</span>).
+        </p>
+        <p class="text-muted" style="font-size: 13px; line-height: 1.5;">
+          ¿Deseas mantener tu cita agendada? Si no puedes asistir, confirma la cancelación para liberar el cupo inmediatamente a la agenda web.
+        </p>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnSimCancelApt" style="border-color: var(--status-danger); color: var(--status-danger); display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+          <i data-lucide="x-circle" style="width: 16px; height: 16px;"></i> No puedo ir (Liberar Cupo)
+        </button>
+        <button class="btn-primary" id="btnSimConfirmApt" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: white; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+          <i data-lucide="check-circle-2" style="width: 16px; height: 16px;"></i> Sí, voy en camino
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS Modules -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/loyalty.js"></script>
+  <script src="js/common.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      let activeClientStatusFilter = "all";
+
+      renderClientView();
+
+      window.addEventListener("barberstore:changed", renderClientView);
+
+      function renderClientView() {
+        const currentUser = window.store.getCurrentUser();
+        if (!currentUser) return;
+
+        // 1. Loyalty Status
+        const loyaltyCard = document.getElementById("clientLoyaltyCard");
+        const loyalty = window.LoyaltyModule.getClientLoyaltyStatus(currentUser.id);
+
+        let stampsHtml = '';
+        for (let i = 1; i <= loyalty.threshold; i++) {
+          const isCompleted = i <= loyalty.currentProgress;
+          const isReward = i === loyalty.threshold;
+          
+          stampsHtml += `
+            <div class="stamp-item ${isCompleted ? 'active' : ''} ${isReward && isCompleted ? 'reward' : ''}">
+              <span>${isReward ? '<i data-lucide="gift" style="width: 22px; height: 22px;"></i>' : (isCompleted ? '<i data-lucide="scissors" style="width: 20px; height: 20px;"></i>' : '<i data-lucide="circle-dashed" style="width: 18px; height: 18px; opacity: 0.4;"></i>')}</span>
+              <span class="stamp-label">Corte ${i}</span>
+            </div>
+          `;
+        }
+
+        loyaltyCard.innerHTML = `
+          <div class="flex-between" style="flex-wrap: wrap; gap: 14px;">
+            <div>
+              <span class="brand-badge" style="background: rgba(245,158,11,0.2); color: var(--accent-gold-light);">Programa de Fidelidad Imperium</span>
+              <h2 style="font-size: 26px; margin-top: 6px;">¡Hola, ${currentUser.firstName}! 👋</h2>
+              <p class="text-muted" style="font-size: 14px;">
+                Llevas <strong>${loyalty.currentProgress}</strong> de <strong>${loyalty.threshold}</strong> cortes completados para tu próximo <strong>Corte GRATIS</strong>.
+              </p>
+            </div>
+            ${loyalty.freeCutsAvailable > 0 ? `
+              <div style="background: rgba(16, 185, 129, 0.2); border: 1px solid var(--status-success); padding: 12px 20px; border-radius: var(--radius-md); text-align: center;">
+                <div style="display: flex; justify-content: center; margin-bottom: 4px;"><i data-lucide="trophy" style="width: 24px; height: 24px; color: var(--status-success);"></i></div>
+                <div style="font-weight: 800; color: var(--status-success); font-size: 14px;">${loyalty.freeCutsAvailable} CORTE GRATIS DISPONIBLE</div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="stamps-grid">
+            ${stampsHtml}
+          </div>
+
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" style="width: ${loyalty.percentage}%;"></div>
+          </div>
+        `;
+
+        const redeemGroup = document.getElementById("groupRedeemFreeCut");
+        if (redeemGroup) {
+          redeemGroup.style.display = loyalty.freeCutsAvailable > 0 ? "block" : "none";
+        }
+
+        // Dropdowns
+        const selectBarber = document.getElementById("selectBarber");
+        const selectService = document.getElementById("selectService");
+        const barbers = window.store.getBarbers();
+        const services = window.store.getServices();
+
+        if (selectBarber && barbers.length > 0) {
+          selectBarber.innerHTML = barbers.map(b => `
+            <option value="${b.id}">${b.name} (${b.specialty || 'Barbero'})</option>
+          `).join('');
+        }
+
+        if (selectService && services.length > 0) {
+          selectService.innerHTML = services.map(s => `
+            <option value="${s.id}">${s.name} - $${s.price.toLocaleString('es-CO')} (${s.durationMinutes} min)</option>
+          `).join('');
+        }
+
+        const inputDate = document.getElementById("inputBookingDate");
+        if (inputDate && !inputDate.value) {
+          inputDate.value = new Date().toISOString().split('T')[0];
+        }
+
+        updateSlotsGrid();
+        renderClientAppointmentsList(currentUser.id);
+        
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function updateSlotsGrid() {
+        const barberId = document.getElementById("selectBarber")?.value;
+        const dateStr = document.getElementById("inputBookingDate")?.value;
+        const container = document.getElementById("containerTimeSlots");
+
+        if (!barberId || !dateStr || !container) return;
+
+        const slots = window.BookingModule.getAvailableSlots(barberId, dateStr);
+
+        if (slots.length === 0) {
+          container.innerHTML = '<span class="text-muted" style="font-size: 13px;">No hay horarios disponibles para esta fecha.</span>';
+          return;
+        }
+
+        container.innerHTML = slots.map(s => `
+          <button type="button" class="slot-btn ${!s.available ? 'disabled' : ''}" 
+            data-time="${s.time}" ${!s.available ? 'disabled' : ''}>
+            ${s.time}
+          </button>
+        `).join('');
+
+        container.querySelectorAll('.slot-btn:not(.disabled)').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            container.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+            e.currentTarget.classList.add('selected');
+          });
+        });
+      }
+
+      function renderClientAppointmentsList(clientId) {
+        const container = document.getElementById("containerClientAppointments");
+        if (!container) return;
+
+        const allApts = window.store.getAppointmentsByClient(clientId);
+
+        // Status counts for client
+        const countAll = allApts.length;
+        const countConfirmed = allApts.filter(a => a.status === "confirmed").length;
+        const countPending = allApts.filter(a => a.status === "pending_confirmation").length;
+        const countCompleted = allApts.filter(a => a.status === "completed").length;
+        const countCanceled = allApts.filter(a => a.status === "canceled").length;
+
+        // Render Client Status Filters
+        const filtersContainer = document.getElementById("clientStatusFilters");
+        if (filtersContainer) {
+          filtersContainer.innerHTML = `
+            <button class="filter-pill ${activeClientStatusFilter === 'all' ? 'active' : ''}" data-status="all">
+              Todas <span class="count-badge">${countAll}</span>
+            </button>
+            <button class="filter-pill ${activeClientStatusFilter === 'confirmed' ? 'active' : ''}" data-status="confirmed">
+              Confirmadas <span class="count-badge" style="background: var(--status-success); color: white;">${countConfirmed}</span>
+            </button>
+            <button class="filter-pill ${activeClientStatusFilter === 'pending_confirmation' ? 'active' : ''}" data-status="pending_confirmation">
+              Por Confirmar <span class="count-badge" style="background: var(--status-warning); color: black;">${countPending}</span>
+            </button>
+            <button class="filter-pill ${activeClientStatusFilter === 'completed' ? 'active' : ''}" data-status="completed">
+              Completadas <span class="count-badge">${countCompleted}</span>
+            </button>
+            <button class="filter-pill ${activeClientStatusFilter === 'canceled' ? 'active' : ''}" data-status="canceled">
+              Canceladas <span class="count-badge" style="background: var(--status-danger); color: white;">${countCanceled}</span>
+            </button>
+          `;
+
+          filtersContainer.querySelectorAll('.filter-pill').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              activeClientStatusFilter = e.currentTarget.dataset.status;
+              renderClientAppointmentsList(clientId);
+            });
+          });
+        }
+
+        let filteredApts = allApts;
+        if (activeClientStatusFilter !== "all") {
+          filteredApts = allApts.filter(a => a.status === activeClientStatusFilter);
+        }
+
+        filteredApts.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+
+        if (filteredApts.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+              <i data-lucide="filter" style="width: 40px; height: 40px; opacity: 0.4; margin-bottom: 8px;"></i>
+              <p>No tienes citas registradas con este filtro.</p>
+            </div>
+          `;
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = filteredApts.map(a => {
+          const statusLabels = {
+            confirmed: "Confirmada",
+            pending_confirmation: "Confirmar (15m)",
+            completed: "Finalizada",
+            canceled: "Cancelada"
+          };
+
+          return `
+            <div class="appointment-card">
+              <div class="apt-time-badge">
+                <span class="apt-date">${a.date}</span>
+                <span class="apt-hour">${a.time}</span>
+              </div>
+
+              <div class="apt-details">
+                <div class="apt-client-name">${a.serviceName} ${a.isFreeCut ? '<span style="color: var(--status-success); font-size: 12px; margin-left: 6px;">🎁 CORTE GRATIS</span>' : ''}</div>
+                <div class="apt-meta">
+                  <span><i data-lucide="user" style="width: 13px; height: 13px;"></i> Barbero: ${a.barberName}</span>
+                  <span><i data-lucide="dollar-sign" style="width: 13px; height: 13px;"></i> Total: $${a.price.toLocaleString('es-CO')}</span>
+                </div>
+              </div>
+
+              <div>
+                <span class="status-badge status-${a.status}">${statusLabels[a.status] || a.status}</span>
+                ${a.status !== 'canceled' && a.status !== 'completed' ? `
+                  <button class="btn-secondary btn-sm btnCancelClientApt" data-aptid="${a.id}" style="margin-left: 8px; color: var(--status-danger);">
+                    Cancelar
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.btnCancelClientApt').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const id = e.currentTarget.dataset.aptid;
+            window.showConfirmModal({
+              title: "❌ Cancelar Reserva",
+              message: "¿Estás seguro de que deseas cancelar tu cita? Tu cupo será liberado en el sistema.",
+              confirmText: "Sí, Cancelar Mi Cita",
+              cancelText: "Mantener Cita",
+              onConfirm: () => {
+                window.store.updateAppointmentStatus(id, "canceled");
+                window.showToast("Tu cita ha sido cancelada correctamente y el cupo se liberó.", "info", "Cita Cancelada");
+              }
+            });
+          });
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      document.getElementById("selectBarber")?.addEventListener("change", updateSlotsGrid);
+      document.getElementById("inputBookingDate")?.addEventListener("change", updateSlotsGrid);
+
+      document.getElementById("formBooking")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const barberId = document.getElementById("selectBarber").value;
+        const serviceId = document.getElementById("selectService").value;
+        const date = document.getElementById("inputBookingDate").value;
+        const selectedSlot = document.querySelector("#containerTimeSlots .slot-btn.selected");
+        const checkFreeCut = document.getElementById("checkRedeemFreeCut");
+
+        if (!selectedSlot) {
+          window.showToast("Por favor selecciona una franja de hora disponible.", "error", "Selecciona Horario");
+          return;
+        }
+
+        const time = selectedSlot.dataset.time;
+        const isFreeCut = checkFreeCut && checkFreeCut.checked;
+
+        const res = window.BookingModule.createAppointment({
+          barberId,
+          serviceId,
+          date,
+          time,
+          isFreeCut
+        });
+
+        if (res.success) {
+          window.showToast("🎉 ¡Cita agendada exitosamente! Recibirás una notificación de confirmación 15 minutos antes de tu horario.", "success", "Reserva Confirmada");
+          renderClientView();
+        } else {
+          window.showToast(res.message, "error", "Error en Reserva");
+        }
+      });
+
+      // Simulation trigger exposed globally for common.js widget
+      window.trigger15MinReminderSim = function() {
+        const modal = document.getElementById("modalReminderSim");
+        const apts = window.store.getAppointments().filter(a => a.status !== "canceled");
+
+        if (apts.length === 0) {
+          window.showToast("No hay citas registradas para simular la confirmación a 15 min.", "info", "Sin Citas");
+          return;
+        }
+
+        const targetApt = apts.find(a => a.status === "pending_confirmation") || apts[0];
+
+        document.getElementById("simClientName").innerText = targetApt.clientName;
+        document.getElementById("simServiceName").innerText = targetApt.serviceName;
+        document.getElementById("simBarberName").innerText = targetApt.barberName;
+        document.getElementById("simTime").innerText = targetApt.time;
+
+        modal.classList.add("active");
+
+        const btnConfirm = document.getElementById("btnSimConfirmApt");
+        const btnCancel = document.getElementById("btnSimCancelApt");
+
+        const handleConfirm = () => {
+          const res = window.BookingModule.respondToConfirmation(targetApt.id, true);
+          window.showToast(res.message, "success", "Asistencia Reconfirmada");
+          modal.classList.remove("active");
+          cleanup();
+        };
+
+        const handleCancel = () => {
+          const res = window.BookingModule.respondToConfirmation(targetApt.id, false);
+          window.showToast(res.message, "info", "Cupo Liberado");
+          modal.classList.remove("active");
+          cleanup();
+        };
+
+        function cleanup() {
+          btnConfirm.removeEventListener('click', handleConfirm);
+          btnCancel.removeEventListener('click', handleCancel);
+        }
+
+        btnConfirm.addEventListener('click', handleConfirm);
+        btnCancel.addEventListener('click', handleCancel);
+
+        document.getElementById("btnCloseReminderSim")?.addEventListener('click', () => {
+          modal.classList.remove("active");
+          cleanup();
+        });
+      };
+    });
+  </script>
+
+</body>
+</html>

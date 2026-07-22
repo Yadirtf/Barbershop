@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Cliente | Imperium BarberFlow</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body style="background: radial-gradient(circle at top center, #1E293B 0%, #0F172A 80%); justify-content: center; align-items: center; min-height: 100vh;">
+
+  <main style="width: 100%; max-width: 480px; padding: 20px;">
+    <div class="card-panel" style="box-shadow: 0 20px 50px rgba(0,0,0,0.6), var(--shadow-gold); border-color: var(--border-color-strong);">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <div style="width: 58px; height: 58px; background: rgba(245,158,11,0.15); border: 1px solid var(--accent-gold); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+          <i data-lucide="user-plus" style="width: 28px; height: 28px; color: var(--accent-gold);"></i>
+        </div>
+        <h1 class="section-title" style="justify-content: center; font-size: 24px;">Crear Cuenta de Cliente</h1>
+        <p class="section-subtitle">Agenda tus citas de forma rápida e inteligente</p>
+      </div>
+
+      <form id="formRegisterPage">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Nombre</label>
+            <input type="text" class="form-input" id="regFirstName" required placeholder="Carlos">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Apellido</label>
+            <input type="text" class="form-input" id="regLastName" required placeholder="Mendoza">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Teléfono Celular</label>
+          <div style="position: relative;">
+            <input type="tel" class="form-input" id="regPhone" placeholder="3001234567" required style="padding-left: 42px;">
+            <i data-lucide="phone" style="position: absolute; left: 14px; top: 13px; width: 18px; height: 18px; color: var(--text-muted);"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Correo Electrónico</label>
+          <div style="position: relative;">
+            <input type="email" class="form-input" id="regEmail" placeholder="cliente@correo.com" required style="padding-left: 42px;">
+            <i data-lucide="mail" style="position: absolute; left: 14px; top: 13px; width: 18px; height: 18px; color: var(--text-muted);"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Contraseña</label>
+          <div style="position: relative;">
+            <input type="password" class="form-input" id="regPassword" placeholder="••••••••" required style="padding-left: 42px;">
+            <i data-lucide="lock" style="position: absolute; left: 14px; top: 13px; width: 18px; height: 18px; color: var(--text-muted);"></i>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px; padding: 13px;">
+          <i data-lucide="check-circle-2" style="width: 18px; height: 18px;"></i> Completar Registro
+        </button>
+      </form>
+
+      <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color); text-align: center;">
+        <span class="text-muted" style="font-size: 13px;">¿Ya tienes una cuenta?</span>
+        <a href="login.html" style="color: var(--accent-gold-light); font-weight: 700; margin-left: 6px; text-decoration: none; font-size: 13px;">
+          ← Iniciar Sesión
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- JS Modules -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/common.js"></script>
+  
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("formRegisterPage")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const data = {
+          firstName: document.getElementById("regFirstName").value,
+          lastName: document.getElementById("regLastName").value,
+          phone: document.getElementById("regPhone").value,
+          email: document.getElementById("regEmail").value,
+          password: document.getElementById("regPassword").value
+        };
+
+        const res = window.AuthModule.registerClient(data);
+        if (res.success) {
+          window.showToast("¡Cuenta de cliente creada exitosamente! Bienvenido.", "success", "Registro Completo");
+          setTimeout(() => {
+            window.location.href = "client.html";
+          }, 1000);
+        } else {
+          window.showToast(res.message, "error", "Error en Registro");
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administración | Imperium BarberFlow</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Sidebar navigation placeholder -->
+    <div id="appSidebarContainer"></div>
+
+    <!-- Main Content Area -->
+    <main class="app-main-content">
+      
+      <!-- HERO BANNER -->
+      <div class="hero-banner">
+        <div class="flex-between" style="flex-wrap: wrap; gap: 16px; position: relative; z-index: 2;">
+          <div>
+            <span class="brand-badge" style="background: rgba(245,158,11,0.2); color: var(--accent-gold-light); border: 1px solid var(--border-color);">Panel Ejecutivo de Gestión</span>
+            <h1 style="font-size: 28px; margin-top: 6px;">¡Bienvenido, Brayan! 👑</h1>
+            <p class="text-muted" style="font-size: 14px; max-width: 600px;">
+              Supervisa el rendimiento de tu barbería, administra a tu equipo de barberos y fideliza a tus clientes con beneficios automáticos.
+            </p>
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button class="btn-primary" id="btnOpenNewBarberModal">
+              <i data-lucide="user-plus" style="width: 16px; height: 16px;"></i> Agregar Barbero
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUSINESS STATS CARDS -->
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-title">Citas de Hoy</div>
+            <div class="stat-value" id="statTodayAppointments">0</div>
+            <span style="font-size: 11px; color: var(--status-success); font-weight: 700;">↑ 100% Asistencia</span>
+          </div>
+          <div class="stat-icon"><i data-lucide="calendar"></i></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-title">Ingresos Estimados Hoy</div>
+            <div class="stat-value" id="statTodayRevenue">$0</div>
+            <span style="font-size: 11px; color: var(--accent-gold-light); font-weight: 700;">💵 Proyección Activa</span>
+          </div>
+          <div class="stat-icon"><i data-lucide="dollar-sign"></i></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-title">Barberos Activos</div>
+            <div class="stat-value" id="statActiveBarbers">0</div>
+            <span style="font-size: 11px; color: #818CF8; font-weight: 700;">💈 Equipo Completo</span>
+          </div>
+          <div class="stat-icon"><i data-lucide="scissors"></i></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-title">Clientes Registrados</div>
+            <div class="stat-value" id="statTotalClients">0</div>
+            <span style="font-size: 11px; color: var(--status-success); font-weight: 700;">👥 Base Fidelizada</span>
+          </div>
+          <div class="stat-icon"><i data-lucide="users"></i></div>
+        </div>
+      </div>
+
+      <!-- 2-COLUMN MAIN CONTENT GRID -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px;">
+        
+        <!-- LEFT COLUMN: Staff Management & Loyalty Config -->
+        <div>
+          <!-- Barber Staff List Card -->
+          <div class="card-panel">
+            <div class="card-panel-header">
+              <h2 class="section-title"><i data-lucide="user-check" class="icon-inline"></i> Equipo de Barberos</h2>
+              <span class="section-subtitle">Staff Oficial</span>
+            </div>
+            <div id="containerAdminBarbersList">
+              <!-- Dynamic Barbers List -->
+            </div>
+          </div>
+
+          <!-- Loyalty Threshold Strategy Card -->
+          <div class="card-panel">
+            <div class="card-panel-header">
+              <h2 class="section-title"><i data-lucide="settings" class="icon-inline"></i> Estrategia de Fidelización</h2>
+            </div>
+            <form id="formLoyaltySettings">
+              <div class="form-group">
+                <label class="form-label">Cortes Necesarios para REGALAR 1 Corte Gratis (N):</label>
+                <div style="display: flex; gap: 10px;">
+                  <input type="number" class="form-input" id="inputLoyaltyThreshold" min="1" max="20" required>
+                  <button type="submit" class="btn-primary btn-sm">Guardar Meta</button>
+                </div>
+                <small class="text-muted" style="display: block; margin-top: 8px; font-size: 12px;">
+                  💡 Los clientes verán la barra de progreso en su cuenta y recibirán un voucher automático al acumular N cortes finalizados.
+                </small>
+              </div>
+            </form>
+
+            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+              <h3 style="font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="shield-check" style="width: 18px; height: 18px; color: var(--accent-gold);"></i> Motor Anti No-Show Integrado
+              </h3>
+              <p class="text-muted" style="font-size: 13px; line-height: 1.5;">
+                El sistema envía un aviso automático <strong>15 min antes</strong> de la cita. Si el cliente indica que no puede asistir, el cupo se libera de inmediato en el calendario.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Global Agenda Timeline -->
+        <div>
+          <div class="card-panel" style="height: 100%;">
+            <div class="card-panel-header" style="flex-wrap: wrap; gap: 12px;">
+              <h2 class="section-title"><i data-lucide="clipboard-list" class="icon-inline"></i> Agenda Global del Día</h2>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <select class="form-select" id="selectAdminBarberFilter" style="width: auto; padding: 6px 12px; font-size: 13px;">
+                  <!-- Populated by JS -->
+                </select>
+                <input type="date" class="form-input" id="inputAdminAgendaDate" style="width: auto; padding: 6px 12px; font-size: 13px;">
+              </div>
+            </div>
+
+            <!-- Dynamic Admin Status Filter Pills -->
+            <div class="filter-pills-bar" id="adminStatusFilters">
+              <!-- Populated by JS -->
+            </div>
+
+            <div id="containerAdminGlobalAgenda">
+              <!-- Global Agenda Items -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Mobile bottom navigation container -->
+  <div id="appMobileNavContainer"></div>
+
+  <!-- ==================== MODAL: ADMIN CREAR BARBERO ==================== -->
+  <div class="modal-overlay" id="modalNewBarber">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 class="section-title"><i data-lucide="user-plus" class="icon-inline"></i> Agregar Nuevo Barbero al Staff</h2>
+          <p class="section-subtitle">Tendrá su propia cuenta y vista de agenda restringida</p>
+        </div>
+        <button class="btn-secondary btn-sm" id="btnCloseNewBarberModal">✕</button>
+      </div>
+
+      <form id="formNewBarber">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Nombre</label>
+            <input type="text" class="form-input" id="nbFirstName" required placeholder="Mateo">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Apellido</label>
+            <input type="text" class="form-input" id="nbLastName" required placeholder="Silva">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Especialidad</label>
+          <input type="text" class="form-input" id="nbSpecialty" placeholder="Ej: Skin Fade, Barba tradicional, Freestyle" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Correo Electrónico (Para Login)</label>
+          <input type="email" class="form-input" id="nbEmail" placeholder="mateo@barberflow.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Teléfono Celular</label>
+          <input type="tel" class="form-input" id="nbPhone" placeholder="3119876543" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Contraseña Inicial</label>
+          <input type="password" class="form-input" id="nbPassword" value="barber123" required>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnCancelNewBarber">Cancelar</button>
+          <button type="submit" class="btn-primary">Crear Barbero</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JS Modules -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/loyalty.js"></script>
+  <script src="js/common.js"></script>
+  
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      let activeAdminStatusFilter = "all";
+      let activeAdminBarberFilter = "all";
+
+      renderAdminView();
+
+      window.addEventListener("barberstore:changed", renderAdminView);
+
+      function renderAdminView() {
+        const todayStr = new Date().toISOString().split('T')[0];
+        const appointments = window.store.getAppointments();
+        const todayApts = appointments.filter(a => a.date === todayStr && a.status !== "canceled");
+        const barbers = window.store.getBarbers();
+        const clients = window.store.getClients();
+        const settings = window.store.getSettings();
+
+        // 1. Stats
+        document.getElementById("statTodayAppointments").innerText = todayApts.length;
+        const rev = todayApts.reduce((sum, a) => sum + (a.price || 0), 0);
+        document.getElementById("statTodayRevenue").innerText = `$${rev.toLocaleString('es-CO')}`;
+        document.getElementById("statActiveBarbers").innerText = barbers.length;
+        document.getElementById("statTotalClients").innerText = clients.length;
+
+        // 2. Barbers List Card
+        const barbersContainer = document.getElementById("containerAdminBarbersList");
+        if (barbersContainer) {
+          barbersContainer.innerHTML = barbers.map(b => `
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px; border-bottom: 1px solid var(--border-color);">
+              <div style="display: flex; align-items: center; gap: 14px;">
+                <img src="${b.avatar}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-gold);">
+                <div>
+                  <div style="font-weight: 700; color: white; font-size: 15px;">${b.name} ${b.role === 'admin' ? '<span style="color: var(--accent-gold-light); font-size: 11px; margin-left: 6px; font-weight: 800;">👑 (Fundador)</span>' : ''}</div>
+                  <div style="font-size: 12px; color: var(--text-muted); mt-1">${b.specialty || 'Barbero'} | 📞 ${b.phone}</div>
+                </div>
+              </div>
+              <span class="status-badge status-confirmed">Activo</span>
+            </div>
+          `).join('');
+        }
+
+        // 3. Populate Admin Barber Select Filter
+        const barberSelect = document.getElementById("selectAdminBarberFilter");
+        if (barberSelect && barberSelect.options.length <= 1) {
+          barberSelect.innerHTML = `<option value="all">💈 Todos los Barberos</option>` + 
+            barbers.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+          barberSelect.value = activeAdminBarberFilter;
+
+          barberSelect.addEventListener("change", (e) => {
+            activeAdminBarberFilter = e.target.value;
+            renderAdminGlobalAgenda(document.getElementById("inputAdminAgendaDate")?.value || todayStr);
+          });
+        }
+
+        // 4. Loyalty Threshold Input
+        const thresholdInput = document.getElementById("inputLoyaltyThreshold");
+        if (thresholdInput) {
+          thresholdInput.value = settings.freeCutThreshold || 5;
+        }
+
+        // 5. Global Agenda
+        const adminDateInput = document.getElementById("inputAdminAgendaDate");
+        if (adminDateInput && !adminDateInput.value) {
+          adminDateInput.value = todayStr;
+        }
+        renderAdminGlobalAgenda(adminDateInput?.value || todayStr);
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderAdminGlobalAgenda(dateStr) {
+        const container = document.getElementById("containerAdminGlobalAgenda");
+        if (!container) return;
+
+        let apts = window.store.getAppointments()
+          .filter(a => a.date === dateStr);
+
+        // Filter by barber if selected
+        if (activeAdminBarberFilter !== "all") {
+          apts = apts.filter(a => a.barberId === activeAdminBarberFilter);
+        }
+
+        // Calculate status counts for Admin
+        const countAll = apts.length;
+        const countConfirmed = apts.filter(a => a.status === "confirmed").length;
+        const countPending = apts.filter(a => a.status === "pending_confirmation").length;
+        const countCanceled = apts.filter(a => a.status === "canceled").length;
+        const countCompleted = apts.filter(a => a.status === "completed").length;
+
+        // Render Admin Status Filter Pills
+        const filtersContainer = document.getElementById("adminStatusFilters");
+        if (filtersContainer) {
+          filtersContainer.innerHTML = `
+            <button class="filter-pill ${activeAdminStatusFilter === 'all' ? 'active' : ''}" data-status="all">
+              Todas <span class="count-badge">${countAll}</span>
+            </button>
+            <button class="filter-pill ${activeAdminStatusFilter === 'confirmed' ? 'active' : ''}" data-status="confirmed">
+              Confirmadas <span class="count-badge" style="background: var(--status-success); color: white;">${countConfirmed}</span>
+            </button>
+            <button class="filter-pill ${activeAdminStatusFilter === 'pending_confirmation' ? 'active' : ''}" data-status="pending_confirmation">
+              Pendientes <span class="count-badge" style="background: var(--status-warning); color: black;">${countPending}</span>
+            </button>
+            <button class="filter-pill ${activeAdminStatusFilter === 'canceled' ? 'active' : ''}" data-status="canceled">
+              Canceladas <span class="count-badge" style="background: var(--status-danger); color: white;">${countCanceled}</span>
+            </button>
+            <button class="filter-pill ${activeAdminStatusFilter === 'completed' ? 'active' : ''}" data-status="completed">
+              Completadas <span class="count-badge">${countCompleted}</span>
+            </button>
+          `;
+
+          filtersContainer.querySelectorAll('.filter-pill').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              activeAdminStatusFilter = e.currentTarget.dataset.status;
+              renderAdminGlobalAgenda(dateStr);
+            });
+          });
+        }
+
+        // Apply status filter
+        let filteredApts = apts;
+        if (activeAdminStatusFilter !== "all") {
+          filteredApts = apts.filter(a => a.status === activeAdminStatusFilter);
+        }
+
+        filteredApts.sort((a, b) => a.time.localeCompare(b.time));
+
+        if (filteredApts.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+              <i data-lucide="filter" style="width: 42px; height: 42px; opacity: 0.4; margin-bottom: 8px;"></i>
+              <p>No hay citas registradas con este filtro para el ${dateStr}.</p>
+            </div>
+          `;
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = filteredApts.map(a => `
+          <div class="appointment-card">
+            <div class="apt-time-badge">
+              <span class="apt-hour">${a.time}</span>
+            </div>
+            <div class="apt-details">
+              <div class="apt-client-name">${a.clientName} (Tel: ${a.clientPhone})</div>
+              <div class="apt-meta">
+                <span><i data-lucide="user" style="width: 13px; height: 13px;"></i> Barbero: ${a.barberName}</span>
+                <span><i data-lucide="scissors" style="width: 13px; height: 13px;"></i> Servicio: ${a.serviceName}</span>
+              </div>
+            </div>
+            <span class="status-badge status-${a.status}">${a.status}</span>
+          </div>
+        `).join('');
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // Handlers
+      document.getElementById("formLoyaltySettings")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = document.getElementById("inputLoyaltyThreshold").value;
+        const res = window.LoyaltyModule.setThreshold(val);
+        if (res.success) {
+          window.showToast(res.message, "success", "Configuración Actualizada");
+        } else {
+          window.showToast(res.message, "error", "Atención");
+        }
+      });
+
+      document.getElementById("inputAdminAgendaDate")?.addEventListener("change", (e) => {
+        renderAdminGlobalAgenda(e.target.value);
+      });
+
+      // Modal Controls
+      document.getElementById("btnOpenNewBarberModal")?.addEventListener("click", () => {
+        document.getElementById("modalNewBarber").classList.add("active");
+      });
+      document.getElementById("btnCloseNewBarberModal")?.addEventListener("click", () => {
+        document.getElementById("modalNewBarber").classList.remove("active");
+      });
+      document.getElementById("btnCancelNewBarber")?.addEventListener("click", () => {
+        document.getElementById("modalNewBarber").classList.remove("active");
+      });
+
+      document.getElementById("formNewBarber")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const data = {
+          firstName: document.getElementById("nbFirstName").value,
+          lastName: document.getElementById("nbLastName").value,
+          specialty: document.getElementById("nbSpecialty").value,
+          email: document.getElementById("nbEmail").value,
+          phone: document.getElementById("nbPhone").value,
+          password: document.getElementById("nbPassword").value
+        };
+
+        const res = window.AuthModule.createStaffBarber(data);
+        if (res.success) {
+          window.showToast(`¡Barbero ${res.barber.name} incorporado exitosamente al equipo!`, "success", "Barbero Creado");
+          document.getElementById("modalNewBarber").classList.remove("active");
+          document.getElementById("formNewBarber").reset();
+        } else {
+          window.showToast(res.message, "error", "Error al Crear Barbero");
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asistente de Visagismo | Imperium BarberFlow</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Sidebar navigation placeholder -->
+    <div id="appSidebarContainer"></div>
+
+    <!-- Main Content Area -->
+    <main class="app-main-content">
+      
+      <!-- HERO BANNER -->
+      <div class="hero-banner">
+        <div class="flex-between" style="flex-wrap: wrap; gap: 16px; position: relative; z-index: 2;">
+          <div>
+            <span class="brand-badge" style="background: rgba(245,158,11,0.2); color: var(--accent-gold-light);">Asesoría Estética de Autor</span>
+            <h1 style="font-size: 26px; margin-top: 6px;">Asistente de Visagismo Capilar 📐</h1>
+            <p class="text-muted" style="font-size: 14px; max-width: 600px;">
+              Selecciona el tipo de rostro de tu cliente para obtener recomendaciones científicas de cortes, degradados y estilos de barba.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="visagismo-grid" id="containerVisagismoShapes">
+        <!-- Rendered by visagismo.js -->
+      </div>
+
+      <div class="card-panel mt-4" id="panelVisagismoDetails" style="display: none;">
+        <!-- Details of selected shape -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile bottom navigation container -->
+  <div id="appMobileNavContainer"></div>
+
+  <!-- JS Modules -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/visagismo.js"></script>
+  <script src="js/common.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      let activeVisagismoShape = null;
+      renderVisagismoStudio();
+
+      function renderVisagismoStudio() {
+        const guides = window.VisagismoModule.getAllGuides();
+        const container = document.getElementById("containerVisagismoShapes");
+        if (!container) return;
+
+        container.innerHTML = Object.keys(guides).map(key => {
+          const g = guides[key];
+          const isSelected = activeVisagismoShape === key;
+          return `
+            <div class="visagismo-card ${isSelected ? 'selected' : ''}" data-shape="${key}">
+              <div class="shape-icon">${g.icon}</div>
+              <h3 style="font-size: 18px; color: white;">${g.title}</h3>
+              <p class="text-muted" style="font-size: 12px; margin-top: 4px;">${g.tagline}</p>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.visagismo-card').forEach(card => {
+          card.addEventListener('click', (e) => {
+            const shape = e.currentTarget.dataset.shape;
+            activeVisagismoShape = shape;
+            renderVisagismoDetails(shape);
+            renderVisagismoStudio();
+          });
+        });
+
+        if (activeVisagismoShape) {
+          renderVisagismoDetails(activeVisagismoShape);
+        }
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderVisagismoDetails(shapeKey) {
+        const g = window.VisagismoModule.getGuide(shapeKey);
+        const panel = document.getElementById("panelVisagismoDetails");
+        if (!g || !panel) return;
+
+        panel.style.display = "block";
+        panel.innerHTML = `
+          <div class="flex-between">
+            <h2 class="section-title" style="font-size: 20px;">Diagnóstico Morfológico: ${g.title}</h2>
+            <span class="brand-badge" style="background: rgba(245,158,11,0.18); color: var(--accent-gold-light);">Ficha Estética</span>
+          </div>
+
+          <p style="font-size: 15px; margin: 14px 0 22px;">${g.description}</p>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+            <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); padding: 20px; border-radius: var(--radius-md);">
+              <h3 style="color: var(--status-success); font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i> Cortes & Estilos Recomendados
+              </h3>
+              <ul style="padding-left: 20px; font-size: 14px; color: #E5E7EB; line-height: 1.6;">
+                ${g.recommendedStyles.map(s => `<li style="margin-bottom: 8px;">${s}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); padding: 20px; border-radius: var(--radius-md);">
+              <h3 style="color: var(--status-danger); font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="x-circle" style="width: 20px; height: 20px;"></i> Lo que debes Evitar
+              </h3>
+              <p style="font-size: 14px; color: #E5E7EB; line-height: 1.6;">${g.avoid}</p>
+            </div>
+          </div>
+        `;
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
+  </script>
+
+</body>
+</html>

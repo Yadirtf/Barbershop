@@ -65,19 +65,19 @@ const VISAGISMO_GUIDES = {
     tagline: "Líneas suaves y mejillas prominentes",
     icon: "🟠",
     shapeBadge: "Facciones Suaves",
-    heroImage: "https://images.unsplash.com/photo-1517832606589-71574620396d?auto=format&fit=crop&q=80&w=800",
+    heroImage: "https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=800",
     simpleExplanation: "Tu rostro tiene un ancho y largo muy similares, con pómulos prominentes y barbilla redondeada. Buscamos definir ángulos y crear el efecto visual de una cara más perfilada y larga.",
     bodyTypeNote: "💡 **Consejo de Contextura**: Si eres de cara rellenita o cuello ancho, un degradado bien marcado a los lados estiliza de inmediato tu cuello.",
     bestHaircuts: [
       {
         name: "High Fade con Cresta Moderna (High & Tight / Quiff)",
         desc: "Muy bajito a los lados y alto arriba. Esto crea ángulos rectos artificiales que perfilan tus facciones.",
-        img: "https://images.unsplash.com/photo-1517832606589-71574620396d?auto=format&fit=crop&q=80&w=600"
+        img: "https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=600"
       },
       {
         name: "Corte Asimétrico o Despeinado Texturizado",
         desc: "Rompe la simetría redonda dirigiendo la atención hacia arriba en lugar de hacia las mejillas.",
-        img: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&q=80&w=600"
+        img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=600"
       }
     ],
     beardGuide: {
@@ -117,11 +117,14 @@ const VISAGISMO_GUIDES = {
   }
 };
 
+window.VISAGISMO_GUIDES = VISAGISMO_GUIDES;
+
 window.VisagismoModule = {
   getAllGuides() {
-    return VISAGISMO_GUIDES;
+    return window.VISAGISMO_GUIDES || VISAGISMO_GUIDES;
   },
   getGuide(shapeKey) {
-    return VISAGISMO_GUIDES[shapeKey] || VISAGISMO_GUIDES['oval'];
+    const guides = window.VISAGISMO_GUIDES || VISAGISMO_GUIDES;
+    return guides[shapeKey] || guides['oval'];
   }
 };

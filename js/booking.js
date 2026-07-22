@@ -32,13 +32,26 @@ const BookingModule = {
   // Create an appointment
   createAppointment({ barberId, serviceId, date, time, isFreeCut = false }) {
     const currentUser = window.store.getCurrentUser();
-    if (!currentUser) return { success: false, message: "Debes iniciar sesión para agendar." };
+    if (!currentUser) {
+      return { success: false, message: "Debes iniciar sesión para agendar una cita." };
+    }
+
+    // Anti-spam rule: Check if client already has an active appointment
+    const clientAppointments = window.store.getAppointmentsByClient(currentUser.id);
+    const activeAppointment = clientAppointments.find(a => a.status === "confirmed" || a.status === "pending_confirmation");
+
+    if (activeAppointment) {
+      return {
+        success: false,
+        message: `Ya tienes una cita activa agendada para el ${activeAppointment.date} a las ${activeAppointment.time}. Debes asistir a tu servicio o cancelarlo antes de agendar un nuevo horario.`
+      };
+    }
 
     const barber = window.store.getUserById(barberId);
     const service = window.store.getServices().find(s => s.id === serviceId);
 
     if (!barber || !service) {
-      return { success: false, message: "Barbero o servicio inválido." };
+      return { success: false, message: "Barbero o servicio no válido." };
     }
 
     // Check slot availability

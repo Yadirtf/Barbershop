@@ -14,7 +14,11 @@
    - *Solución*: **Notificación Automática 15 Minutos Antes**. El sistema solicita reconfirmar o cancelar la cita. Si el cliente cancela o indica que no asistirá, **el cupo se libera de inmediato** en la agenda web para otros clientes.
    - *WhatsApp en 1-Clic*: Plantilla pre-configurada para enviar recordatorios personalizados por WhatsApp con un solo botón.
 
-2. **Estrategia de Fidelización Gamificada ($N$ Cortes = 1 Corte Gratis)**:
+2. **Regla de Agendamiento Único Anti-Spam (Protección de Disponibilidad)**:
+   - *Problema*: Un cliente podría acaparar múltiples franjas horarias al mismo tiempo, bloqueando el calendario e impidiendo que otros clientes puedan agendar.
+   - *Solución*: **Restricción Estricta de 1 Cita Activa**. El sistema valida que un cliente solo pueda tener **1 cita activa** (`confirmada` o `pendiente`). Si intenta agendar nuevamente, el formulario se deshabilita y se le notifica que debe completar o cancelar su cita actual para liberar la opción de agendamiento.
+
+3. **Estrategia de Fidelización Gamificada ($N$ Cortes = 1 Corte Gratis)**:
    - *Problema*: Dificultad para mantener clientes recurrentes sin usar tarjetas de papel propensas a extravío.
    - *Solución*: Tarjeta de sellos digital en la cuenta del cliente. El administrador ajusta la meta de cortes ($N$). Al acumularlos, el sistema genera automáticamente un **Cupón de Corte GRATIS** canjeable en su siguiente reserva.
 

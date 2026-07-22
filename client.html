@@ -202,6 +202,41 @@
           redeemGroup.style.display = loyalty.freeCutsAvailable > 0 ? "block" : "none";
         }
 
+        // Check for active appointment restriction
+        const clientApts = window.store.getAppointmentsByClient(currentUser.id);
+        const activeApt = clientApts.find(a => a.status === "confirmed" || a.status === "pending_confirmation");
+        const bookingForm = document.getElementById("formBooking");
+
+        let activeAptBanner = document.getElementById("bannerActiveAptRestriction");
+        if (!activeAptBanner && bookingForm) {
+          activeAptBanner = document.createElement("div");
+          activeAptBanner.id = "bannerActiveAptRestriction";
+          bookingForm.parentNode.insertBefore(activeAptBanner, bookingForm);
+        }
+
+        if (activeApt) {
+          activeAptBanner.style.display = "block";
+          activeAptBanner.innerHTML = `
+            <div style="background: rgba(245, 158, 11, 0.14); border: 1px solid var(--accent-gold); padding: 16px; border-radius: var(--radius-md); margin-bottom: 16px;">
+              <div style="display: flex; align-items: center; gap: 10px; color: var(--accent-gold-light); font-weight: 700; font-size: 15px; margin-bottom: 6px;">
+                <i data-lucide="shield-alert" style="width: 20px; height: 20px;"></i> Cita Activa en Curso
+              </div>
+              <p style="font-size: 13px; color: #E5E7EB; line-height: 1.5; margin: 0;">
+                Tienes una cita reservada para el <strong>${activeApt.date}</strong> a las <strong>${activeApt.time}</strong> con <strong>${activeApt.barberName}</strong>. 
+                <br><span style="color: var(--text-muted); font-size: 12px;">Debes asistir a tu servicio o cancelarlo en la lista contigua antes de agendar un nuevo cupo.</span>
+              </p>
+            </div>
+          `;
+          if (bookingForm) {
+            bookingForm.querySelectorAll("select, input, button[type='submit']").forEach(el => el.disabled = true);
+          }
+        } else {
+          if (activeAptBanner) activeAptBanner.style.display = "none";
+          if (bookingForm) {
+            bookingForm.querySelectorAll("select, input, button[type='submit']").forEach(el => el.disabled = false);
+          }
+        }
+
         // Dropdowns
         const selectBarber = document.getElementById("selectBarber");
         const selectService = document.getElementById("selectService");

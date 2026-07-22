@@ -29,21 +29,24 @@
       <div class="hero-banner">
         <div class="flex-between" style="flex-wrap: wrap; gap: 16px; position: relative; z-index: 2;">
           <div>
-            <span class="brand-badge" style="background: rgba(245,158,11,0.2); color: var(--accent-gold-light);">Asesoría Estética de Autor</span>
-            <h1 style="font-size: 26px; margin-top: 6px;">Asistente de Visagismo Capilar 📐</h1>
-            <p class="text-muted" style="font-size: 14px; max-width: 600px;">
-              Selecciona el tipo de rostro de tu cliente para obtener recomendaciones científicas de cortes, degradados y estilos de barba.
+            <span class="brand-badge" style="background: rgba(245,158,11,0.2); color: var(--accent-gold-light);">Asesoría Estética Personalizada</span>
+            <h1 style="font-size: 28px; margin-top: 6px;">Estudio de Visagismo & Estilo Capilar 📐</h1>
+            <p class="text-muted" style="font-size: 14px; max-width: 620px;">
+              Descubre qué estilo de corte y perfilado de barba favorece las proporciones de tu rostro y tu contextura física con explicaciones claras y ejemplos visuales en foto.
             </p>
           </div>
         </div>
       </div>
 
-      <div class="visagismo-grid" id="containerVisagismoShapes">
-        <!-- Rendered by visagismo.js -->
+      <!-- VISAGISMO SHAPE SELECTOR GALLERY -->
+      <h2 class="section-title" style="margin-bottom: 14px;">1. Selecciona la Forma de tu Rostro</h2>
+      <div class="visagismo-selector-grid" id="containerVisagismoShapes">
+        <!-- Rendered dynamically by JS -->
       </div>
 
-      <div class="card-panel mt-4" id="panelVisagismoDetails" style="display: none;">
-        <!-- Details of selected shape -->
+      <!-- VISAGISMO DETAILS DISPLAY PANEL -->
+      <div class="card-panel" id="panelVisagismoDetails" style="display: none;">
+        <!-- Rendered dynamically by JS -->
       </div>
     </main>
   </div>
@@ -59,28 +62,36 @@
   <script src="js/common.js"></script>
 
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      let activeVisagismoShape = null;
-      renderVisagismoStudio();
+    function initVisagismoStudio() {
+      let activeVisagismoShape = "oval"; // default selection
 
       function renderVisagismoStudio() {
-        const guides = window.VisagismoModule.getAllGuides();
+        const guides = window.VisagismoModule ? window.VisagismoModule.getAllGuides() : {};
         const container = document.getElementById("containerVisagismoShapes");
         if (!container) return;
 
-        container.innerHTML = Object.keys(guides).map(key => {
+        const keys = Object.keys(guides);
+        if (keys.length === 0) {
+          container.innerHTML = `<p class="text-muted">Cargando guía de visagismo...</p>`;
+          return;
+        }
+
+        container.innerHTML = keys.map(key => {
           const g = guides[key];
           const isSelected = activeVisagismoShape === key;
           return `
-            <div class="visagismo-card ${isSelected ? 'selected' : ''}" data-shape="${key}">
-              <div class="shape-icon">${g.icon}</div>
-              <h3 style="font-size: 18px; color: white;">${g.title}</h3>
-              <p class="text-muted" style="font-size: 12px; margin-top: 4px;">${g.tagline}</p>
+            <div class="visagismo-shape-card ${isSelected ? 'active' : ''}" data-shape="${key}">
+              <img src="${g.heroImage}" alt="${g.title}">
+              <div class="shape-card-overlay">
+                <span class="brand-badge" style="font-size: 10px; padding: 2px 8px; margin-bottom: 4px; align-self: flex-start; background: rgba(245,158,11,0.3); color: var(--accent-gold-light);">${g.shapeBadge}</span>
+                <div style="font-weight: 800; color: white; font-size: 17px;">${g.icon} ${g.title}</div>
+                <div style="font-size: 12px; color: var(--text-muted);">${g.tagline}</div>
+              </div>
             </div>
           `;
         }).join('');
 
-        container.querySelectorAll('.visagismo-card').forEach(card => {
+        container.querySelectorAll('.visagismo-shape-card').forEach(card => {
           card.addEventListener('click', (e) => {
             const shape = e.currentTarget.dataset.shape;
             activeVisagismoShape = shape;
@@ -97,41 +108,93 @@
       }
 
       function renderVisagismoDetails(shapeKey) {
-        const g = window.VisagismoModule.getGuide(shapeKey);
+        const g = window.VisagismoModule ? window.VisagismoModule.getGuide(shapeKey) : null;
         const panel = document.getElementById("panelVisagismoDetails");
         if (!g || !panel) return;
 
         panel.style.display = "block";
         panel.innerHTML = `
-          <div class="flex-between">
-            <h2 class="section-title" style="font-size: 20px;">Diagnóstico Morfológico: ${g.title}</h2>
-            <span class="brand-badge" style="background: rgba(245,158,11,0.18); color: var(--accent-gold-light);">Ficha Estética</span>
+          <div class="flex-between" style="flex-wrap: wrap; gap: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
+            <div>
+              <span class="brand-badge" style="background: rgba(245,158,11,0.18); color: var(--accent-gold-light);">Diagnóstico para ${g.title}</span>
+              <h2 class="section-title" style="font-size: 22px; margin-top: 4px;">${g.icon} ${g.title}</h2>
+            </div>
+            <span class="status-badge status-confirmed" style="font-size: 13px; padding: 6px 14px;">Asesoría de Autor</span>
           </div>
 
-          <p style="font-size: 15px; margin: 14px 0 22px;">${g.description}</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 24px;">
+            <!-- Left Column: Simple Explanation & Contexture Advice -->
+            <div>
+              <div style="position: relative; border-radius: var(--radius-md); overflow: hidden; height: 220px; margin-bottom: 16px; border: 1px solid var(--border-color);">
+                <img src="${g.heroImage}" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="position: absolute; bottom: 0; inset-x: 0; padding: 14px; background: linear-gradient(0deg, rgba(15,23,42,0.95) 0%, transparent 100%);">
+                  <span style="font-size: 13px; font-weight: 700; color: white;">Modelo Referencia Rostro</span>
+                </div>
+              </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
-            <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); padding: 20px; border-radius: var(--radius-md);">
-              <h3 style="color: var(--status-success); font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                <i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i> Cortes & Estilos Recomendados
-              </h3>
-              <ul style="padding-left: 20px; font-size: 14px; color: #E5E7EB; line-height: 1.6;">
-                ${g.recommendedStyles.map(s => `<li style="margin-bottom: 8px;">${s}</li>`).join('')}
-              </ul>
+              <div style="background: var(--bg-surface-elevated); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 14px;">
+                <h3 style="font-size: 15px; color: var(--accent-gold-light); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                  <i data-lucide="user-check" style="width: 18px; height: 18px;"></i> ¿Cómo es este rostro?
+                </h3>
+                <p style="font-size: 14px; color: #E5E7EB; line-height: 1.6;">${g.simpleExplanation}</p>
+              </div>
+
+              <div style="background: rgba(129, 140, 248, 0.12); border: 1px solid rgba(129, 140, 248, 0.35); padding: 16px; border-radius: var(--radius-md);">
+                <p style="font-size: 13px; color: #E5E7EB; line-height: 1.5; margin: 0;">${g.bodyTypeNote}</p>
+              </div>
             </div>
 
-            <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); padding: 20px; border-radius: var(--radius-md);">
-              <h3 style="color: var(--status-danger); font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                <i data-lucide="x-circle" style="width: 20px; height: 20px;"></i> Lo que debes Evitar
+            <!-- Right Column: Recommended Haircuts, Beard & What to Avoid -->
+            <div>
+              <h3 style="font-size: 17px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: var(--status-success);">
+                <i data-lucide="scissors" style="width: 20px; height: 20px;"></i> Cortes Recomendados
               </h3>
-              <p style="font-size: 14px; color: #E5E7EB; line-height: 1.6;">${g.avoid}</p>
+
+              ${g.bestHaircuts.map(hc => `
+                <div class="haircut-recommend-card">
+                  <img src="${hc.img}" alt="${hc.name}">
+                  <div style="padding-right: 14px;">
+                    <div style="font-weight: 800; color: white; font-size: 15px;">${hc.name}</div>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px; line-height: 1.4;">${hc.desc}</p>
+                  </div>
+                </div>
+              `).join('')}
+
+              <!-- Beard Guide Card -->
+              <h3 style="font-size: 17px; margin: 20px 0 14px; display: flex; align-items: center; gap: 8px; color: var(--accent-gold-light);">
+                <i data-lucide="user" style="width: 20px; height: 20px;"></i> Guía de Barba & Perfilado
+              </h3>
+
+              <div class="haircut-recommend-card" style="border-color: rgba(245, 158, 11, 0.4);">
+                <img src="${g.beardGuide.img}" alt="${g.beardGuide.name}">
+                <div style="padding-right: 14px;">
+                  <div style="font-weight: 800; color: var(--accent-gold-light); font-size: 15px;">${g.beardGuide.name}</div>
+                  <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px; line-height: 1.4;">${g.beardGuide.desc}</p>
+                </div>
+              </div>
+
+              <!-- What to Avoid Box -->
+              <div style="margin-top: 20px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); padding: 16px; border-radius: var(--radius-md);">
+                <h4 style="color: var(--status-danger); font-size: 14px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+                  <i data-lucide="alert-octagon" style="width: 18px; height: 18px;"></i> Lo que Debes Evitar
+                </h4>
+                <p style="font-size: 13px; color: #E5E7EB; line-height: 1.5; margin: 0;">${g.avoid}</p>
+              </div>
             </div>
           </div>
         `;
 
         if (window.lucide) window.lucide.createIcons();
       }
-    });
+
+      renderVisagismoStudio();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initVisagismoStudio);
+    } else {
+      initVisagismoStudio();
+    }
   </script>
 
 </body>

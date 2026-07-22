@@ -22,8 +22,9 @@
    - *Problema*: Dificultad para mantener clientes recurrentes sin usar tarjetas de papel propensas a extravío.
    - *Solución*: Tarjeta de sellos digital en la cuenta del cliente. El administrador ajusta la meta de cortes ($N$). Al acumularlos, el sistema genera automáticamente un **Cupón de Corte GRATIS** canjeable en su siguiente reserva.
 
-3. **Asesoría de Visagismo Capilar (Factor Diferenciador de Lujo)**:
-   - Diagnóstico morfológico de la cara del cliente (*Cuadrado, Redondo, Ovalado, Diamante*) que recomienda cortes, degradados y perfilado de barba ideales, elevando la percepción de calidad del negocio.
+3. **Asesoría de Visagismo Capilar en Foto & Lenguaje Cotidiano (Factor Diferenciador)**:
+   - *Problema*: Explicaciones técnicas complicadas que el cliente no entiende o no puede visualizar.
+   - *Solución*: **Galería de Visagismo Visual**. Diagnóstico de rostros (*Ovalado, Cuadrado, Redondo, Diamante*) explicado en lenguaje sencillo y amigable, acompañado de fotos de cortes de pelo reales, recomendaciones por contextura física (delgada, robusta, etc.), guía de perfilado de barba y qué estilos evitar.
 
 ---
 
